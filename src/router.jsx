@@ -73,14 +73,14 @@ function Layout({ children }) {
 // Main Router
 export default function AppRouter() {
   const publicRoutes = [
-    { path: "/", element: <HomePage />, title: "Home - NITP", description: "Welcome to the Nigerian Institute of Technology and Projects" },
+    { path: "/", element: <HomePage />, title: "Home - NITP", description: "Welcome to the Nigerian Institute of Town Planners" },
     { path: "/about", element: <AboutPage />, title: "About NITP", description: "Learn more about our mission and vision" },
     { path: "/our-work", element: <OurWorkPage />, title: "Our Work - NITP", description: "Explore our projects and initiatives" },
     { path: "/membership", element: <MembershipPage />, title: "Membership - NITP", description: "Join the NITP community" },
     { path: "/resources", element: <ResourcesPage />, title: "Resources - NITP", description: "Access our resources and tools" },
     { path: "/events", element: <EventsPage />, title: "Events - NITP", description: "Check out our events and programs" },
     { path: "/news", element: <NewsPage />, title: "News - NITP", description: "Latest updates and news" },
-    { path: "/ypf", element: <YPFPage />, title: "YPF - NITP", description: "Youth Project Fund information" },
+    { path: "/ypf", element: <YPFPage />, title: "YPF - NITP", description: "Youth Planners Forum information" },
     { path: "/projects", element: <ProjectsPage />, title: "Projects - NITP", description: "Our ongoing and completed projects" },
     { path: "/partners", element: <PartnersPage />, title: "Partners - NITP", description: "Meet our partners" },
     { path: "/contact", element: <ContactPage />, title: "Contact - NITP", description: "Get in touch with us" },

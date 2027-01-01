@@ -1,84 +1,60 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import api from "../services/api";
+import { supabase } from "../services/supabase";
 
 export const AuthContext = createContext();
 
+async function loadProfile(session) {
+  if (!session) return null;
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", session.user.id).single();
+  if (error) throw error;
+  return data;
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // Restore session on mount
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
+    supabase.auth
+      .getSession()
+      .then(({ data }) => loadProfile(data.session))
+      .then(setUser)
+      .catch(console.error)
+      .finally(() => setLoading(false));
 
-    if (token && storedUser) {
-      api.defaults.headers.Authorization = `Bearer ${token}`;
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      setRole(parsedUser?.role || "member");
-    }
-
-    setLoading(false);
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") setUser(null);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  // Handle login
   const login = async (credentials) => {
     try {
-      const res = await api.post("/auth/login", credentials);
-      const { token, refresh_token, user } = res.data;
-
-      localStorage.setItem("token", token);
-      if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
-      localStorage.setItem("user", JSON.stringify(user));
-
-      api.defaults.headers.Authorization = `Bearer ${token}`;
-      setUser(user);
-      setRole(user.role);
-
-      toast.success(`Welcome back, ${user.name || "User"}!`);
-      navigate("/");
+      const { data, error } = await supabase.auth.signInWithPassword(credentials);
+      if (error) throw error;
+      const profile = await loadProfile(data.session);
+      setUser(profile);
+      toast.success(`Welcome back, ${profile.name || "User"}!`);
+      navigate(profile.role === "admin" ? "/admin/dashboard" : "/member-dashboard");
     } catch (err) {
-      console.error("Login failed:", err);
-      const message =
-        err.response?.data?.message || "Invalid credentials or network error.";
-      toast.error(message);
+      toast.error(err.message);
       throw err;
     }
   };
 
-  // Handle logout
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("user");
-    setUser(null);
-    setRole(null);
-    delete api.defaults.headers.Authorization;
-    toast.info("You have been logged out.");
+  const logout = async () => {
+    await supabase.auth.signOut();
     navigate("/login");
   };
 
-  const isAuthenticated = !!user;
-  const isAdmin = role === "admin";
-  const isMember = role === "member";
+  const role = user?.role ?? null;
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        role,
-        isAuthenticated,
-        isAdmin,
-        isMember,
-        login,
-        logout,
-        loading,
-      }}
+      value={{ user, role, isAuthenticated: !!user, isAdmin: role === "admin", isMember: role === "member", login, logout, loading }}
     >
       {children}
     </AuthContext.Provider>

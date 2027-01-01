@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 
 export default function AdminLogin() {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -21,17 +20,9 @@ export default function AdminLogin() {
 
     setLoading(true);
     try {
-      const res = await api.post("/admin/auth/login.php", formData);
-      if (res.data?.success) {
-        localStorage.setItem("adminToken", res.data.token);
-        toast.success("Login successful!");
-        navigate("/admin/dashboard");
-      } else {
-        toast.error(res.data?.message || "Invalid credentials");
-      }
+      await login(formData);
     } catch (err) {
       console.error(err);
-      toast.error("Login failed. Try again later.");
     } finally {
       setLoading(false);
     }

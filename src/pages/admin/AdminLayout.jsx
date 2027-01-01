@@ -1,5 +1,6 @@
+import { supabase } from "../../services/supabase";
 import React from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -13,7 +14,6 @@ import {
 } from "lucide-react";
 
 export default function AdminLayout() {
-  const navigate = useNavigate();
 
   const menuItems = [
     { name: "Dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
@@ -26,9 +26,9 @@ export default function AdminLayout() {
     { name: "Partners", icon: Handshake, path: "/admin/partners" },
   ];
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    navigate("/admin/login", { replace: true }); // 👈 no reload, safe redirect
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    window.location.replace("/admin/login");
   };
 
   return (

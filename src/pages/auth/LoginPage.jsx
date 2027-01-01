@@ -1,13 +1,12 @@
 import { useState } from "react";
-import api from "../../services/api";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -15,29 +14,9 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const res = await api.post("/auth/login", { email, password });
-
-      if (res.data.success) {
-        const { token, user } = res.data.data;
-
-        // Save token and user in localStorage
-        localStorage.setItem("token", token);
-        localStorage.setItem("user", JSON.stringify(user));
-
-        // Redirect based on role
-        if (user.role === "admin") {
-          navigate("/admin/dashboard");
-        } else {
-          navigate("/member-dashboard");
-        }
-      } else {
-        setError(res.data.message || "Login failed");
-      }
+      await login({ email, password });
     } catch (err) {
-      console.error(err);
-      setError(
-        err.response?.data?.message || "Login failed. Check your credentials."
-      );
+      setError(err.message || "Login failed. Check your credentials.");
     } finally {
       setLoading(false);
     }

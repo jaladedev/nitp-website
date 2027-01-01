@@ -30,9 +30,11 @@ export default function ProjectCard({ title, description, location, image, statu
           <span className="flex items-center gap-1 text-gray-500">
             <MapPin size={16} /> {location}
           </span>
-          <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[status]}`}>
-            {status}
-          </span>
+          {status && (
+            <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[status]}`}>
+              {status}
+            </span>
+          )}
         </div>
 
         {/* View Project Link */}

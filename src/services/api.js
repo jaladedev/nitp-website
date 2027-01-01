@@ -90,11 +90,18 @@ async function get(url, config) {
   if (!admin && name === "projects") query = query.eq("published", true);
   if (id) return reply(check(await query.eq("id", id).single()).data);
 
+  // Upcoming or still running, soonest first.
+  const upcoming = name === "events" && !!params.upcoming;
+  if (upcoming) {
+    const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
+    query = query.or(`end_date.gte.${today},and(end_date.is.null,start_date.gte.${today})`);
+  }
+
   const perPage = Number(params.per_page) || (admin ? 100 : 12);
   const page = Number(params.page) || 1;
   const { data, count } = check(
     await query
-      .order(cfg.order, { ascending: !!cfg.asc, nullsFirst: false })
+      .order(cfg.order, { ascending: upcoming || !!cfg.asc, nullsFirst: false })
       .range((page - 1) * perPage, page * perPage - 1)
   );
   return reply(data, {

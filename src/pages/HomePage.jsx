@@ -30,7 +30,7 @@ export default function HomePage() {
 
   const fetchEvents = async () => {
     try {
-      const res = await api.get("/events?per_page=3");
+      const res = await api.get("/events?per_page=3&upcoming=1");
       setEvents(res.data.data || []);
     } catch (err) {
       console.error("Failed to fetch events", err);

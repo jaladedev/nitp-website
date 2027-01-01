@@ -49,10 +49,6 @@ export default function ProjectMap({ projects = [] }) {
                 <strong>{project.title}</strong>
                 <br />
                 {project.location || "Oyo State"}
-                <br />
-                <span className="text-sm text-gray-500">
-                  {project.published ? "Ongoing" : "Upcoming"}
-                </span>
               </Popup>
             </Marker>
           ))}

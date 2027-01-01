@@ -50,7 +50,7 @@ export default function SearchResults() {
 
       case "event":
         const startDate = new Date(item.start_date).toLocaleDateString();
-        const endDate = new Date(item.end_date).toLocaleDateString();
+        const endDate = item.end_date && new Date(item.end_date).toLocaleDateString();
         return (
           <Card key={`event-${item.id}`}>
             <img
@@ -60,7 +60,7 @@ export default function SearchResults() {
             />
             <h3 className="font-semibold text-green-700">{item.title}</h3>
             <p className="text-gray-600 text-sm mt-1">
-              📅 {startDate} – {endDate} • 📍 {item.location}
+              📅 {startDate}{endDate && ` – ${endDate}`} • 📍 {item.location}
             </p>
             <p className="text-gray-600 text-sm mt-1 line-clamp-2">{item.description}</p>
             <Link
